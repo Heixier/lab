@@ -15,8 +15,7 @@
     groups: "{{ host_admin_group }}"
     state: present
   become: true
-  register: core_user
 
+# Did not do the conditional include task method as it's low cost
 - name: meta | Reset connection to apply changes
   ansible.builtin.meta: reset_connection
-  when: core_user is changed

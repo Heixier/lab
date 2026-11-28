@@ -20,6 +20,7 @@
     curl -sfL https://get.k3s.io |
     K3S_TOKEN={{ k3s_token }} INSTALL_K3S_EXEC="server
     --node-ip={{ k3s_ip }}
+    --flannel-iface={{ k3s_flannel_iface }}
     --https-listen-port={{ k3s_port }}
     --write-kubeconfig-mode 660
     --write-kubeconfig-group {{ host_admin_group }}"
