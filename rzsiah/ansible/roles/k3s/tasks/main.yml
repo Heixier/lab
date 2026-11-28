@@ -1,0 +1,27 @@
+---
+
+- name: apt | Ensure cache is updated
+  ansible.builtin.apt:
+    update_cache: yes
+  become: true
+
+# Don't need to update_cache every loop
+- name: apt | Ensure required packages are installed
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - curl
+    - python3-kubernetes
+  become: true
+
+- name: k3s | Install k3s for server
+  ansible.builtin.shell: >-
+    curl -sfL https://get.k3s.io |
+    K3S_TOKEN={{ k3s_token }} INSTALL_K3S_EXEC="server
+    --node-ip={{ k3s_ip }}
+    --https-listen-port={{ k3s_port }}
+    --write-kubeconfig-mode 660
+    --write-kubeconfig-group {{ host_admin_group }}"
+    bash -
+  become: true

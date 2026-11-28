@@ -1,0 +1,17 @@
+---
+
+- name: Configure webservers
+  hosts: webservers
+  roles:
+    - name: core
+      role: core
+      tags: ['always']
+
+    - name: k3s
+      role: k3s
+      tags: ['k3s']
+    
+    - name: excalidraw
+      role: excalidraw
+      tags: ['apps','excalidraw']
+
