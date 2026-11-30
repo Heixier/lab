@@ -1,0 +1,8 @@
+---
+
+- name: Configure server
+  hosts: surface
+  roles:
+    - name: core
+      role: core
+      tags: ['always']

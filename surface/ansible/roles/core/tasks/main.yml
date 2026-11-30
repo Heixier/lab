@@ -1,0 +1,21 @@
+---
+
+- name: group | Ensure admin group exists
+  ansible.builtin.group:
+    name: "{{ host_admin_group }}"
+    gid: "{{ host_admin_gid }}"
+    state: present
+  become: true
+
+- name: user | Ensure user is configured
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: "{{ host_shell }}"
+    append: true
+    groups: "{{ host_admin_group }}"
+    state: present
+  become: true
+
+# Did not do the conditional include task method as it's low cost
+- name: meta | Reset connection to apply changes
+  ansible.builtin.meta: reset_connection
