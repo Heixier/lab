@@ -1,0 +1,47 @@
+set number
+set belloff=all
+set mouse=a
+set termguicolors
+filetype plugin indent on
+set clipboard=unnamed,unnamedplus
+
+set showcmd
+set showmatch
+set ignorecase
+set smartcase
+set incsearch
+set autowrite
+set hidden
+
+set tabstop=4
+set shiftwidth=4
+
+call plug#begin()
+
+Plug 'dense-analysis/ale'
+Plug 'prabirshrestha/vim-lsp'
+Plug 'rhysd/vim-lsp-ale'
+
+Plug 'tmsvg/pear-tree'
+Plug 'catppuccin/vim', { 'as': 'catppuccin', 'branch': 'main' }
+
+call plug#end()
+
+colorscheme catppuccin_macchiato 
+
+if executable('bash-language-server')
+  au User lsp_setup call lsp#register_server({
+        \ 'name': 'bash-language-server',
+        \ 'cmd': {server_info->['bash-language-server', 'start']},
+        \ 'allowlist': ['sh', 'bash'],
+        \ })
+endif
+
+" Kinda annoying, only enable if really desired
+" augroup tree
+" 	autocmd!
+" 	autocmd VimEnter * NERDTree | wincmd p
+" 	" Exit Vim if NERDTree is the only window remaining in the only tab.
+" 	autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | call feedkeys(":quit\<CR>:\<BS>") | endif
+" augroup END
+

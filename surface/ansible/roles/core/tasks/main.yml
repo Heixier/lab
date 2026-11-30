@@ -1,13 +1,34 @@
 ---
+- name: apt | Ensure apt is updated
+  ansible.builtin.apt:
+    update_cache: true
+    clean: true
+    upgrade: safe
+    autoclean: true
+    autoremove: true
+  become: true
+# Loop is too slow via module because it calls apt-get every time
+- name: apt | Ensure core packages are installed
+  ansible.builtin.shell: >-
+    apt install -y
+    git
+    vim
+    curl
+    zsh
+    zoxide
+    eza
+    fzf
+  become: true
+  changed_when: true
 
-- name: group | Ensure admin group exists
+- name: group | Ensure admin group is present
   ansible.builtin.group:
     name: "{{ host_admin_group }}"
     gid: "{{ host_admin_gid }}"
     state: present
   become: true
 
-- name: user | Ensure user is configured
+- name: user | Ensure user group and default shell is configured
   ansible.builtin.user:
     name: "{{ ansible_user }}"
     shell: "{{ host_shell }}"
@@ -16,6 +37,133 @@
     state: present
   become: true
 
-# Did not do the conditional include task method as it's low cost
-- name: meta | Reset connection to apply changes
+- name: meta | Reset connection to apply group changes
   ansible.builtin.meta: reset_connection
+
+- name: ssh | Ensure sshd is configured
+  ansible.builtin.template:
+    src: "{{ role_path }}/templates/sshd_config.j2"
+    dest: /tmp/sshd_config
+    mode: "0644"
+    owner: root
+    group: root
+  become: true
+
+- name: ssh | Ensure authorized keys file is present
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/authorized_keys.vault"
+    dest: /tmp/authorized_keys
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: zsh | Ensure extension directories are present
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  become: true
+  loop:
+    - /usr/share/zsh/plugins
+    - /usr/share/zsh/plugins/zsh-autosuggestions
+
+- name: zsh | Ensure additional zsh extensions are present
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  become: true
+  loop:
+    - src: "{{ role_path }}/files/zsh-autosuggestions.zsh"
+      dest: /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+    - src: "{{ role_path }}/files/dir_colors"
+      dest: "{{ ansible_facts['user_dir'] }}/.dir_colors"
+
+- name: zsh | Ensure configuration file is present
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/zshrc"
+    dest: "{{ ansible_facts['user_dir'] }}/.zshrc"
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: vim | Ensure autoload directory is present
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.vim/autoload"
+    state: directory
+    mode: "0731"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: vim | Ensure vim plug is installed
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/plug.vim"
+    dest: "{{ ansible_facts['user_dir'] }}/.vim/autoload/plug.vim"
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: vim | Ensure vim configuration file is present
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/vimrc"
+    dest: "{{ ansible_facts['user_dir'] }}/.vimrc"
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: vim | Ensure vim plugins are installed
+  ansible.builtin.command:
+    argv:
+      - vim
+      - -Nesu
+      - "{{ ansible_facts['user_dir'] }}/.vimrc"
+      - "+PlugInstall --sync"
+      - +qa
+  changed_when: true
+
+  # Separated because somehow Already clean decides to return non-zero
+- name: vim | Remove old vim plugins
+  ansible.builtin.command:
+    argv:
+      - vim
+      - -Nesu
+      - "{{ ansible_facts['user_dir'] }}/.vimrc"
+      - "+PlugClean!"
+      - +qa
+  register: plug_clean
+  changed_when: "'Already clean' not in plug_clean.stdout"
+  failed_when:
+    - plug_clean.rc != 0
+    - "'Already clean' not in plug_clean.stdout"
+
+- name: tuios | Check if tuios is installed
+  ansible.builtin.command: command -v tuios
+  register: tuios_command
+  changed_when: false
+  failed_when: false
+
+- name: tuios | Ensure tuios is installed
+  ansible.builtin.shell: >-
+    curl -fsSL
+    https://raw.githubusercontent.com/Gaurav-Gosain/tuios/main/install.sh |
+    bash
+  become: true
+  changed_when: true
+  when: tuios_command.rc != 0
+
+- name: tuios | Ensure configuration directory is present
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/tuios"
+    state: directory
+    mode: "0700"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: tuios | Ensure configuration file is present
+  ansible.builtin.copy:
+    src: "{{ role_path }}/templates/tuios_config.toml.j2"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/tuios/config.toml"
+    mode: "0600"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"

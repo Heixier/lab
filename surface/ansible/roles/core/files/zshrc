@@ -1,0 +1,46 @@
+HISTFILE=~/.histfile
+HISTSIZE=20000
+SAVEHIST=30000
+setopt SHARE_HISTORY
+unsetopt beep
+bindkey -e
+
+# Windows theme
+PROMPT='%F{#F65314}%m%F{#7cbb00}@%n%f %F{#00a1f1}%~%f%F{#ffbb00}>%f '
+
+# load dircolors
+test -r ~/.dir_colors && eval $(dircolors ~/.dir_colors)
+
+# Navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# Utility
+alias run="./a.out"
+
+# System
+alias rbtfw='systemctl reboot --firmware-setup'
+
+# Functions
+function launch() {
+	nohup "$@" >/dev/null 2>&1 &
+	disown
+}
+
+# External progs
+# Source zsh-autosuggestions
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# zoxide
+eval "$(zoxide init zsh)"
+alias cd=z
+
+# eza
+alias ls=eza
+
+# fzf
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+function f() {
+	fzf --style minimal --preview 'fzf-preview.sh {}' --bind 'focus:transform-header:file --brief {}' --bind 'enter:become(vim {})' --walker-root="${1:-.}"
+}
