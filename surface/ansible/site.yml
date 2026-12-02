@@ -6,3 +6,7 @@
     - name: core
       role: core
       tags: ['always']
+
+    - name: config
+      role: config
+      tags: ['always']
