@@ -73,26 +73,27 @@
       - "{{ ansible_facts['user_dir'] }}/.vimrc"
       - "+PlugClean!"
       - +qa
-  register: plug_clean
-  changed_when: "'Already clean' not in plug_clean.stdout"
+  register: config_vim_plug_clean
+  changed_when: "'Already clean' not in config_vim_plug_clean.stdout"
   failed_when:
-    - plug_clean.rc != 0
-    - "'Already clean' not in plug_clean.stdout"
+    - config_vim_plug_clean.rc != 0
+    - "'Already clean' not in config_vim_plug_clean.stdout"
 
 - name: tuios | Check if tuios is installed
   ansible.builtin.command: command -v tuios
-  register: tuios_command
+  register: config_tuios_check
   changed_when: false
   failed_when: false
 
 - name: tuios | Ensure tuios is installed
   ansible.builtin.shell: >-
+    set -o pipefail;
     curl -fsSL
     https://raw.githubusercontent.com/Gaurav-Gosain/tuios/main/install.sh |
     bash
   become: true
   changed_when: true
-  when: tuios_command.rc != 0
+  when: config_tuios_check.rc != 0
 
 - name: tuios | Ensure configuration directory is present
   ansible.builtin.file:

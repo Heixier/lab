@@ -1,6 +1,7 @@
 ---
 - name: Update GRUB
   ansible.builtin.command: update-grub
+  changed_when: true
   become: true
 
 - name: Reboot system
