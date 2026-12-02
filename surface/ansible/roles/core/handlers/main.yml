@@ -1,0 +1,10 @@
+---
+- name: Update GRUB
+  ansible.builtin.command: update-grub
+  become: true
+
+- name: Reboot system
+  ansible.builtin.reboot:
+    msg: "Ansible: Rebooting in 3 seconds..."
+    pre_reboot_delay: 3
+  become: true

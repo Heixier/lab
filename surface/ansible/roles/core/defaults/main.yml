@@ -1,0 +1,19 @@
+---
+core_packages:
+  networking: [
+    ssh,
+    curl
+  ]
+  development: [
+    git
+  ]
+  tools: [
+    vim,
+    zsh,
+    zoxide,
+    eza,
+    fzf
+  ]
+  debugging: [
+    btop
+  ]
